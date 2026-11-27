@@ -24,18 +24,18 @@ const SLIDERS = [
     group: "buildings",
     key: "efficiency",
     label: "Energy efficiency",
-    min: 0, max: 60, step: 5,
-    unit: "% less energy per building by 2040",
+    min: 0, max: 30, step: 5,
+    unit: "% less energy per building in 2040 than in 2023",
     context: "Insulation, windows and better equipment, for residential and " +
-      "commercial buildings. It stops at 60% because buildings still need " +
-      "energy to heat, light and run them.<sup><a href=\"#note-efficiency\">4</a></sup>",
+      "commercial buildings. It stops at 30%, the top of the yearly savings " +
+      "the City has reported (2% a year) kept up to 2040.<sup><a href=\"#note-efficiency\">4</a></sup>",
   },
   {
     group: "buildings",
     key: "electrification",
     label: "Electrification",
     min: 0, max: 100, step: 5,
-    unit: "% of building gas switched to electric heat pumps by 2040",
+    unit: "% of 2023 building gas switched to electric heat pumps by 2040",
     context: "Replaces gas furnaces and water heaters with electric heat pumps.",
   },
   {
@@ -43,7 +43,7 @@ const SLIDERS = [
     key: "gridCleaning",
     label: "Cleaner electric grid",
     min: 0, max: 100, step: 5,
-    unit: "% less emissions per unit of electricity by 2040",
+    unit: "% less emissions per unit of electricity in 2040 than in 2023",
     context: "More wind, solar and nuclear on the grid. Also lowers industry's " +
       "electricity emissions.",
   },
@@ -52,7 +52,7 @@ const SLIDERS = [
     key: "industryCut",
     label: "Industry",
     min: 0, max: 100, step: 5,
-    unit: "% less industrial energy by 2040",
+    unit: "% less industrial energy in 2040 than in 2023",
     context: "Manufacturing and construction, treated as one block.",
   },
   {
@@ -60,7 +60,7 @@ const SLIDERS = [
     key: "transportCut",
     label: "Transportation",
     min: 0, max: 100, step: 5,
-    unit: "% less emissions by 2040",
+    unit: "% less emissions in 2040 than in 2023",
     context: "Cars, trucks, transit and planes, treated as one block.",
   },
   {
@@ -68,7 +68,7 @@ const SLIDERS = [
     key: "wasteCut",
     label: "Waste",
     min: 0, max: 100, step: 5,
-    unit: "% less emissions by 2040",
+    unit: "% less emissions in 2040 than in 2023",
     context: "Landfilled waste and wastewater, treated as one block.",
   },
 ];
@@ -208,7 +208,9 @@ const X_AXIS_YEARS = [2017, 2020, 2025, 2030, 2035, 2040];
 const Y_HEADROOM = 1.08;
 
 /*
- * Draw the stacked chart and goal line.
+ * Draw the stacked chart and goal line. The years up to 2023 use estimates
+ * based on actual data so they are shaded lighter and marked with dots.
+ * The years after 2023 are projected from the slider settings.
  */
 function drawChart(forecast) {
   const holder = document.getElementById("chart");
@@ -222,7 +224,8 @@ function drawChart(forecast) {
     .attr("width", width).attr("height", height)
     .attr("role", "img")
     .attr("aria-label", "Stacked area chart of Chicago greenhouse gas " +
-      "emissions by sector from 2017 to 2040, with the 2040 goal line");
+      "emissions by sector from 2017 to 2040, with dots for 2017 to 2023 " +
+      "and the 2040 goal line");
   const g = svg.append("g")
     .attr("transform", `translate(${MARGIN.left},${MARGIN.top})`);
 
@@ -246,18 +249,48 @@ function drawChart(forecast) {
     .attr("text-anchor", "middle")
     .text("Million metric tons CO2e per year");
 
-  // Stacked areas
+  // Stacked areas for every year, drawn twice: lighter up to 2023, full color
+  // after
   const rows = forecast.map(convertToAreas);
   const stack = d3.stack().keys(AREAS.map((a) => a.key));
   const area = d3.area()
     .x((d) => x(d.data.year))
     .y0((d) => y(d[0])).y1((d) => y(d[1]));
-  g.selectAll("path.area")
-    .data(stack(rows))
-    .join("path")
-    .attr("class", "area")
-    .attr("d", area)
-    .attr("fill", (_, i) => AREAS[i].color);
+  const startX = x(BASELINE.lever_start_year);
+  const defs = svg.append("defs");
+  defs.append("clipPath").attr("id", "clip-estimated")
+    .append("rect").attr("width", startX).attr("height", innerH);
+  defs.append("clipPath").attr("id", "clip-projected")
+    .append("rect").attr("x", startX)
+    .attr("width", innerW - startX).attr("height", innerH);
+  for (const [clipId, opacity] of [
+    ["clip-estimated", 0.5], ["clip-projected", 1],
+  ]) {
+    g.append("g").attr("clip-path", `url(#${clipId})`)
+      .selectAll("path")
+      .data(stack(rows))
+      .join("path")
+      .attr("class", "area")
+      .attr("d", area)
+      .attr("fill", (_, i) => AREAS[i].color)
+      .attr("opacity", opacity);
+  }
+
+  // A dashed line where the sliders start changing things
+  g.append("line").attr("class", "start-line")
+    .attr("x1", startX).attr("x2", startX)
+    .attr("y1", 0).attr("y2", innerH);
+  g.append("text").attr("class", "start-label")
+    .attr("x", startX + 6).attr("y", 12)
+    .text(`Sliders change things from ${BASELINE.lever_start_year}`);
+
+  // Dots for the years up to 2023
+  g.selectAll("circle.observed-dot")
+    .data(forecast.filter((d) => d.observed))
+    .join("circle")
+    .attr("class", "observed-dot")
+    .attr("cx", (d) => x(d.year)).attr("cy", (d) => y(d.total))
+    .attr("r", 4);
 
   // The goal line
   const goal = BASELINE.totals.goal_mmt;
@@ -283,14 +316,20 @@ function drawChart(forecast) {
 }
 
 /*
- * Fill the legend above the chart with the color and name for each area.
+ * Fill the legend above the chart with the color and name for each area, plus
+ * the dots for the years up to 2023.
  */
 function buildLegend() {
-  const items = d3.select("#legend").selectAll("span")
+  const legend = d3.select("#legend");
+  const items = legend.selectAll("span.legend-item")
     .data(AREAS).join("span").attr("class", "legend-item");
   items.append("span").attr("class", "swatch")
     .style("background", (d) => d.color);
   items.append("span").text((d) => d.label);
+
+  const dots = legend.append("span").attr("class", "legend-item");
+  dots.append("span").attr("class", "swatch dot");
+  dots.append("span").text("2017 inventory and 2018-2023 estimates");
 }
 
 // =========================================================================
@@ -326,7 +365,7 @@ function displayResult(forecast) {
 
   resultBox.innerHTML =
     `<p class="title">${title}</p>` +
-    `<p>Based on the selected emissions reduction efforts, the city emits` +
+    `<p>Based on the selected emissions reduction efforts, the city emits ` +
     `<strong>${result.total2040.toFixed(1)} MMT</strong> in 2040, ` +
     `<strong>${below.toFixed(0)}% below</strong> 2017 emissions. The goal is ` +
     `${result.goal.toFixed(1)} MMT (62% below).</p>` +

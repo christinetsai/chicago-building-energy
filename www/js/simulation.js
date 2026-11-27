@@ -5,6 +5,10 @@
  * (data/baseline.json) and the slider settings and returns one result for
  * each year.
  *
+ * The years up to 2023 come from measured data: 2017 is the City inventory and
+ * 2018 to 2023 apply the change measured in the benchmarking data and EPA's
+ * grid emission rates. The sliders only change things from 2023 on.
+ *
  * Units are the same as build_baseline.py:
  *   energy:    billion kBtu
  *   factors:   kg CO2e per kBtu
@@ -36,11 +40,12 @@ const ELECTRICITY_PER_GAS = FURNACE_EFFICIENCY / HEAT_PUMP_COP;
 // SLIDER SETTINGS
 // =========================================================================
 
-// Each setting is the share of change reached by 2040, from 0 to 1. The change
-// is added evenly each year, so it is half done at the midpoint (2028.5).
+// Each setting is the share of change reached by 2040, from 0 to 1, compared
+// with 2023. The change is added evenly each year from 2023, so it is half
+// done at the midpoint (2031.5).
 const DEFAULT_SETTINGS = {
   // Lever 1: share of its energy a building saves. At 0.4, a building uses
-  // 40% less energy in 2040.
+  // 40% less energy in 2040 than in 2023.
   efficiency: 0,
   // Lever 2: share of building gas switched to electric heat pumps.
   electrification: 0,
@@ -61,13 +66,36 @@ const DEFAULT_SETTINGS = {
 // =========================================================================
 
 /*
- * How far a year is from 2017 (0) to 2040 (1). For example, 2028.5 is halfway,
+ * How far a year is from 2023 (0) to 2040 (1). Years before 2023 are 0,
+ * because the sliders have not started yet. For example, 2031.5 is halfway,
  * so the progress is 0.5.
  */
 function getProgress(year, baseline) {
-  const yearsSinceStart = year - baseline.baseline_year;
-  const totalYears = baseline.goal_year - baseline.baseline_year;
+  const yearsSinceStart = Math.max(0, year - baseline.lever_start_year);
+  const totalYears = baseline.goal_year - baseline.lever_start_year;
   return yearsSinceStart / totalYears;
+}
+
+/*
+ * Where the buildings and the grid stood in a year up to 2023, before the
+ * sliders start. 2017 is the City inventory. For 2018 to 2023,
+ * baseline.observed holds the measured energy left per building (residential
+ * and commercial, compared with 2018, which is taken to use the same energy as
+ * 2017) and the eGRID electricity factor (compared with 2017).
+ */
+function getObservedState(year, baseline) {
+  const factor = baseline.factors.electricity;
+  const measured = baseline.observed.find((o) => o.year === year);
+  if (!measured) {
+    return {
+      energyLeft: { residential: 1, commercial: 1 },
+      gridFactor: factor,
+    };
+  }
+  return {
+    energyLeft: measured.energy_left,
+    gridFactor: factor * measured.grid_factor_ratio,
+  };
 }
 
 /*
@@ -90,11 +118,12 @@ function getEmissions(elec, gas, elecFactor, gasFactor) {
 
 /*
  * The electricity emission factor in a year (kg CO2e per kBtu), after the
- * grid has been cleaned by its share so far (lever 3). For example, 0.6
- * cleaning at the midpoint removes 30%: 0.1653 x 0.7 = 0.1157.
+ * grid has been cleaned by its share so far (lever 3). It starts from the
+ * factor in 2023. For example, 0.6 cleaning at the midpoint removes 30%:
+ * 0.1218 x 0.7 = 0.0853.
  */
-function getGridFactor(settings, progress, factors) {
-  return factors.electricity * getShareLeft(settings.gridCleaning, progress);
+function getGridFactor(settings, progress, startGridFactor) {
+  return startGridFactor * getShareLeft(settings.gridCleaning, progress);
 }
 
 // =========================================================================
@@ -105,14 +134,18 @@ function getGridFactor(settings, progress, factors) {
  * Energy and emissions of one building segment (such as residential small) in
  * one year, after the three levers.
  *
- * segment:    electricity and gas energy in 2017
- * progress:   0 to 1, from getProgress
- * gridFactor: that year's electricity factor, already lowered by lever 3
+ * segment:         electricity and gas energy in 2017
+ * progress:        0 to 1, from getProgress
+ * gridFactor:      that year's electricity factor, already lowered by lever 3
+ * startEnergyLeft: share of its 2017 energy the segment has left in 2023
  */
-function getBuildingYear(segment, settings, progress, factors, gridFactor) {
-  // Step 1, efficiency: the building saves a share of its energy, so it has
-  // the rest left. Both fuels shrink by the same amount.
-  const energyLeft = getShareLeft(settings.efficiency, progress);
+function getBuildingYear(
+  segment, settings, progress, factors, gridFactor, startEnergyLeft
+) {
+  // Step 1, efficiency: from its 2023 level, the building saves a share of its
+  // energy, so it has the rest left. Both fuels shrink by the same amount.
+  const energyLeft =
+    startEnergyLeft * getShareLeft(settings.efficiency, progress);
   const elecAfterEfficiency = segment.electricity_bkbtu * energyLeft;
   const gasAfterEfficiency = segment.gas_bkbtu * energyLeft;
 
@@ -143,18 +176,26 @@ function getBuildingYear(segment, settings, progress, factors, gridFactor) {
 /*
  * Everything that emits in one year: each building segment, industry,
  * transportation, waste and other, plus the building and city totals.
+ * `observed` is true for the years up to 2023, which the sliders don't change.
  */
 function getYear(year, settings, baseline) {
   const progress = getProgress(year, baseline);
   const factors = baseline.factors;
-  const gridFactor = getGridFactor(settings, progress, factors);
+  // Up to 2023 the year is fixed by measured data. After that the sliders
+  // build on 2023, so every later year starts from the 2023 state.
+  const start = getObservedState(
+    Math.min(year, baseline.lever_start_year), baseline
+  );
+  const gridFactor = getGridFactor(settings, progress, start.gridFactor);
 
   // The four building segments, each through the three levers
   const buildings = {};
   let buildingsTotal = 0;
   for (const [name, segment] of Object.entries(baseline.buildings)) {
+    // Segment names start with their group, such as residential_small
+    const group = name.split("_")[0];
     buildings[name] = getBuildingYear(
-      segment, settings, progress, factors, gridFactor
+      segment, settings, progress, factors, gridFactor, start.energyLeft[group]
     );
     buildingsTotal += buildings[name].emissions;
   }
@@ -180,6 +221,7 @@ function getYear(year, settings, baseline) {
 
   return {
     year,
+    observed: year <= baseline.lever_start_year,
     gridFactor,
     buildings,
     buildingsTotal,
@@ -214,7 +256,8 @@ function runSimulation(overrides, baseline) {
  *
  * goal:            the city's 2040 target (11.79 MMT, 62% below 2017)
  * gap:             2040 emissions minus the goal (negative means it is met)
- * buildingsDrop:   how much building emissions fell by 2040 (0.4 = 40%)
+ * buildingsDrop:   how much building emissions fell from 2017 to 2040
+ *                  (0.4 = 40%)
  * buildingsNeeded: how far buildings would need to fall for the city to meet
  *                  the goal, with the other sectors as set. Above 1 (100%)
  *                  means even zero building emissions would not be enough.
@@ -248,10 +291,10 @@ function summarize(forecast, baseline) {
  */
 function getPresets(baseline) {
   return {
-    // Keep changing at the pace measured in the benchmarking data from 2018 to
-    // 2023 (calculate_current_trend in build_baseline.py). Industry,
-    // transportation and waste aren't measured in that dataset so they stay at
-    // their 2017 levels.
+    // From 2023 to 2040, keep changing at the pace measured in the
+    // benchmarking data from 2018 to 2023 (calculate_current_trend in
+    // build_baseline.py). Industry, transportation and waste aren't measured in
+    // that dataset so they stay at their 2017 levels.
     currentTrend: {
       label: "Current trend",
       settings: baseline.trend.settings,

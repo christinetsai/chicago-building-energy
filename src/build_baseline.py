@@ -37,7 +37,6 @@ from constants import (
     PROJECT_ROOT,
 )
 from final_graphs import (
-    calculate_same_building_trend,
     estimate_emission_factors,
     load_chicago_benchmarks,
 )
@@ -66,6 +65,17 @@ BILLION = 1_000_000_000
 # Benchmarking columns for the two fuels the inventory also reports
 ELECTRICITY_COL = "electricity_use_kbtu_"
 GAS_COL = "natural_gas_use_kbtu_"
+
+# Property types counted as residential. Multifamily housing and other places
+# people live. Every other type (offices, hospitals, schools, hotels, etc.)
+# counts as commercial and institutional.
+RESIDENTIAL_TYPES = [
+    "Multifamily Housing",
+    "Residence Hall/Dormitory",
+    "Senior Care Community",
+    "Residential Care Facility",
+    "Other - Lodging/Residential",
+]
 
 # Years used to benchmark the "current trend"
 TREND_START = 2018
@@ -108,19 +118,8 @@ def summarize_benchmarks(year):
     """
     buildings = load_chicago_benchmarks()
     buildings = buildings[buildings["data_year"] == year].copy()
-    # Multifamily housing and other places people live (dormitories, senior
-    # and residential care, other lodging) count as residential.
-    # Every other building type(offices, hospitals, schools, hotels, etc.) counts
-    # as commercial and institutional.
-    residential_types = [
-        "Multifamily Housing",
-        "Residence Hall/Dormitory",
-        "Senior Care Community",
-        "Residential Care Facility",
-        "Other - Lodging/Residential",
-    ]
     buildings["group"] = np.where(
-        buildings["primary_property_type"].isin(residential_types),
+        buildings["primary_property_type"].isin(RESIDENTIAL_TYPES),
         "residential",
         "commercial",
     )
@@ -316,40 +315,60 @@ def build_industry(emissions, factors):
 # =============================================================================
 
 
-def calculate_current_trend():
+def calculate_current_trend(energy):
     """
-    Measure how fast large buildings and the grid changed from TREND_START
-    to TREND_END to be applied to the current trend slider in the simulation.
-    "Current trend" thus mocks what change looks like at the same pace as these
-    years.
+    Measure how large buildings and the grid changed up to TREND_END. This
+    current trend is applied from TREND_END to the goal year.
 
-    Three measurements taken from the benchmarking data:
-      efficiency: the median same-building drop in energy use per square
-          foot (the line in Figure 3), kept at the same yearly pace until
-          the goal year and turned into a total drop by then.
+    Three measurements:
+      efficiency: the median same-building change in weather-normalized
+          energy use per square foot. Weather-normalized ensures that a cold
+          winter or hot summer doesn't affect changes in building energy use
+          measurements.
       electrification: how much the gas share of the same buildings' energy
           fell. It rose slightly, so this comes out as 0.
-      grid cleaning: the fall in the electricity emission factor, held at
-          the same yearly pace until the goal year.
+      grid cleaning: the fall in EPA's eGRID emission rate for our region
+          (RFCW), from the City's 2017 value to TREND_END, kept at the same
+          yearly percentage until the goal year.
 
-    Inputs: none (reads the benchmarking data).
-    Output: a dict with the setting for each lever plus the measurements
-        behind it.
+    Inputs: the energy dict from load_data, for the City's 2017 grid factor.
+    Output: a dict with the setting for each lever, the measurements behind
+        it, and the measured values for each year in "observed".
     """
     benchmarks = load_chicago_benchmarks()
     years = TREND_END - TREND_START
-    horizon = GOAL_YEAR - BASELINE_YEAR
+    horizon = GOAL_YEAR - TREND_END
 
-    # Efficiency
-    # The trend table is a percentage of each building's own
-    # first-year value, so 88 means energy per square foot fell 12%.
-    trend, ids = calculate_same_building_trend(
-        benchmarks, TREND_START, TREND_END
+    # Efficiency: buildings that reported in every year, each compared with
+    # its own first year. The median of 0.95 means 5% less energy per square
+    # foot.
+    wide = (
+        benchmarks[benchmarks["data_year"].between(TREND_START, TREND_END)]
+        .pivot_table(
+            index="id",
+            columns="data_year",
+            values="weather_normalized_site_eui_kbtu_sq_ft_",
+        )
+        .dropna()
     )
-    energy_left = trend.loc[TREND_END, "energy"] / 100
-    # Energy keeps shrinking by the same share each year, so by the goal year
-    # a building has (energy_left ** (horizon / years)) of its energy left.
-    efficiency = 1 - energy_left ** (horizon / years)
+    ids = wide.index
+    energy_ratio = wide.div(wide[TREND_START], axis=0)
+    # All buildings together, for the "current trend" preset
+    energy_left = energy_ratio.median()
+    # Residential and commercial separately, using each building's property
+    # type in the year TREND_START
+    types = benchmarks[benchmarks["data_year"] == TREND_START].set_index("id")[
+        "primary_property_type"
+    ]
+    residential = ids.map(types).isin(RESIDENTIAL_TYPES)
+    energy_left_by_group = {
+        "residential": energy_ratio[residential].median(),
+        "commercial": energy_ratio[~residential].median(),
+    }
+    # Energy keeps shrinking by the same share each year, so after `horizon`
+    # more years a building has (energy_left ** (horizon / years)) of its 2023
+    # energy left.
+    efficiency = 1 - energy_left[TREND_END] ** (horizon / years)
 
     # Electrification: gas share of the same buildings' total energy
     panel = benchmarks[benchmarks["id"].isin(ids)]
@@ -358,15 +377,32 @@ def calculate_current_trend():
     gas_share_drop = 1 - gas_share[TREND_END] / gas_share[TREND_START]
     electrification = max(0.0, gas_share_drop) / years * horizon
 
-    # Grid cleaning: factors estimated the same way in both years
-    start_factor = estimate_emission_factors(
-        benchmarks[benchmarks["data_year"] == TREND_START]
-    )[ELECTRICITY_COL]
-    end_factor = estimate_emission_factors(
-        benchmarks[benchmarks["data_year"] == TREND_END]
-    )[ELECTRICITY_COL]
-    yearly_drop = (start_factor - end_factor) / start_factor / years
-    grid_cleaning = yearly_drop * horizon
+    # Grid cleaning: eGRID emission rate for our region in each year, compared
+    # with the City's 2017 value (the same series). The yearly percentage fall
+    # from 2017 to TREND_END is kept going to the goal year, so the grid gets
+    # cleaner but never goes below zero.
+    egrid = pd.read_csv(DATA_DIR / "egrid_rfcw_emission_rates.csv").set_index(
+        "year"
+    )["co2e_lb_per_mwh"]
+    grid_2017 = energy["Electricity emission factor 2017 (eGRID RFCW)"]
+    grid_ratio = egrid / grid_2017
+    grid_cleaning = 1 - grid_ratio[TREND_END] ** (
+        horizon / (TREND_END - BASELINE_YEAR)
+    )
+
+    # The measured years. Energy is compared with TREND_START and the grid with
+    # 2017. The simulation applies these to the 2017 buildings.
+    observed = [
+        {
+            "year": year,
+            "energy_left": {
+                group: left[year]
+                for group, left in energy_left_by_group.items()
+            },
+            "grid_factor_ratio": grid_ratio[year],
+        }
+        for year in range(TREND_START, TREND_END + 1)
+    ]
 
     return {
         "start_year": TREND_START,
@@ -378,12 +414,19 @@ def calculate_current_trend():
             "gridCleaning": min(grid_cleaning, 1.0),
         },
         "measured": {
-            "energy_per_sqft_end_pct_of_start": energy_left * 100,
+            "energy_per_sqft_end_pct_of_start": energy_left[TREND_END] * 100,
+            "residential_energy_per_sqft_end_pct_of_start": (
+                energy_left_by_group["residential"][TREND_END] * 100
+            ),
+            "commercial_energy_per_sqft_end_pct_of_start": (
+                energy_left_by_group["commercial"][TREND_END] * 100
+            ),
             "gas_share_start": gas_share[TREND_START],
             "gas_share_end": gas_share[TREND_END],
-            "electricity_factor_start": start_factor,
-            "electricity_factor_end": end_factor,
+            "grid_lb_co2e_per_mwh_2017": grid_2017,
+            "grid_lb_co2e_per_mwh_end": egrid[TREND_END],
         },
+        "observed": observed,
     }
 
 
@@ -400,6 +443,8 @@ def build_baseline():
     Output: a dict that is written to baseline.json.
     """
     emissions, energy = load_data()
+    trend = calculate_current_trend(energy)
+    observed = trend.pop("observed")
     factors = calculate_factors(emissions, energy)
     benchmark = summarize_benchmarks(BASELINE_YEAR)
     buildings = split_buildings_by_size(emissions, factors, benchmark)
@@ -433,8 +478,11 @@ def build_baseline():
             "factor": "kg CO2e per kBtu",
             "emissions": "million metric tons CO2e",
         },
+        # The year the sliders start changing things, after the measured years
+        "lever_start_year": TREND_END,
         "factors": factors,
-        "trend": calculate_current_trend(),
+        "trend": trend,
+        "observed": observed,
         "buildings": buildings,
         "industry": industry,
         "fixed": fixed,

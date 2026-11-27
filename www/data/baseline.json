@@ -6,6 +6,7 @@
     "factor": "kg CO2e per kBtu",
     "emissions": "million metric tons CO2e"
   },
+  "lever_start_year": 2023,
   "factors": {
     "electricity": 0.1653165890561078,
     "gas": 0.053114496311791236
@@ -13,20 +14,72 @@
   "trend": {
     "start_year": 2018,
     "end_year": 2023,
-    "buildings_in_panel": 745,
+    "buildings_in_panel": 879,
     "settings": {
-      "efficiency": 0.45511677611016077,
+      "efficiency": 0.14756109876496548,
       "electrification": 0.0,
-      "gridCleaning": 0.7682294554690541
+      "gridCleaning": 0.579303546924745
     },
     "measured": {
-      "energy_per_sqft_end_pct_of_start": 87.63440860215054,
-      "gas_share_start": 0.5006905531044541,
-      "gas_share_end": 0.5038776629609719,
-      "electricity_factor_start": 0.16675941696323923,
-      "electricity_factor_end": 0.13890952650932484
+      "energy_per_sqft_end_pct_of_start": 95.41284403669725,
+      "residential_energy_per_sqft_end_pct_of_start": 97.50418988087148,
+      "commercial_energy_per_sqft_end_pct_of_start": 91.91489361702128,
+      "gas_share_start": 0.5155009952744842,
+      "gas_share_end": 0.5201740053814353,
+      "grid_lb_co2e_per_mwh_2017": 1243.54,
+      "grid_lb_co2e_per_mwh_end": 916.1
     }
   },
+  "observed": [
+    {
+      "year": 2018,
+      "energy_left": {
+        "residential": 1.0,
+        "commercial": 1.0
+      },
+      "grid_factor_ratio": 0.9440790002734131
+    },
+    {
+      "year": 2019,
+      "energy_left": {
+        "residential": 0.9764104086032143,
+        "commercial": 0.9845261121856866
+      },
+      "grid_factor_ratio": 0.8639850748669123
+    },
+    {
+      "year": 2020,
+      "energy_left": {
+        "residential": 0.9826656751322671,
+        "commercial": 0.8798076923076923
+      },
+      "grid_factor_ratio": 0.7967576435016164
+    },
+    {
+      "year": 2021,
+      "energy_left": {
+        "residential": 0.9776819923371647,
+        "commercial": 0.9097560975609755
+      },
+      "grid_factor_ratio": 0.846374061148013
+    },
+    {
+      "year": 2022,
+      "energy_left": {
+        "residential": 1.0024669160824766,
+        "commercial": 0.9354005167958657
+      },
+      "grid_factor_ratio": 0.8089003972530036
+    },
+    {
+      "year": 2023,
+      "energy_left": {
+        "residential": 0.9750418988087148,
+        "commercial": 0.9191489361702128
+      },
+      "grid_factor_ratio": 0.7366871994467408
+    }
+  ],
   "buildings": {
     "residential_large": {
       "electricity_bkbtu": 7.716693663,

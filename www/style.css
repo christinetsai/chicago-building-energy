@@ -74,6 +74,7 @@ legend { padding: 0 6px; font-weight: bold; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 0.9rem; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 14px; height: 14px; border-radius: 3px; }
+.swatch.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 
 .chart { width: 100%; }
 .chart svg { display: block; }
@@ -83,6 +84,9 @@ legend { padding: 0 6px; font-weight: bold; }
 .chart .axis path, .chart .axis line { stroke: #B8C0C8; }
 .chart .axis-title { fill: var(--ink); font-size: 12px; }
 .chart .goal-line { stroke-width: 2; stroke-dasharray: 6 4; }
+.chart .start-line { stroke: #8D99AE; stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .start-label { fill: var(--ink); font-size: 11px; }
+.chart .observed-dot { fill: var(--ink); stroke: #FFFFFF; stroke-width: 1.5; }
 .chart .goal-label { font-size: 13px; font-weight: bold; }
 .chart .total-label { fill: var(--ink); font-size: 12px; font-weight: bold; }
 
