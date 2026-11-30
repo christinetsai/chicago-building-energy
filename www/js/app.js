@@ -218,6 +218,9 @@ function drawChart(forecast) {
   const height = Math.max(MIN_CHART_HEIGHT, width * CHART_ASPECT);
   const innerW = width - MARGIN.left - MARGIN.right;
   const innerH = height - MARGIN.top - MARGIN.bottom;
+  // Skip drawing if the page has no width yet. The resize event draws it
+  // again once it does.
+  if (innerW <= 0) return;
 
   d3.select(holder).selectAll("*").remove();
   const svg = d3.select(holder).append("svg")

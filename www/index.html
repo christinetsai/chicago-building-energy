@@ -29,6 +29,17 @@
 
     <section id="reflection">
       <h2>Which buildings emit the most?</h2>
+      <p>Large buildings in Chicago report their energy use to the City each
+        year. Drag each bar up to guess how much these types of buildings
+        emitted in 2023 (i.e. the total emissions for all buildings of each type),
+        then show the answer.<sup><a href="#note-guess">6</a></sup></p>
+
+      <div id="guess-chart" class="chart guess-chart"></div>
+      <div class="guess-buttons">
+        <button id="guess-show" class="guess-button" type="button">Show the answer</button>
+        <button id="guess-reset" class="guess-button" type="button">Start over</button>
+      </div>
+      <div id="guess-result" class="result" aria-live="polite"></div>
     </section>
 
     <section id="simulation">
@@ -102,6 +113,9 @@
           like a change in the buildings, but it does not remove the effect of
           the pandemic, which shows up as a dip in commercial energy use in
           2020.</p>
+        <p id="note-guess"><sup>6</sup> These are the emissions reported to the
+          City's energy benchmarking for 2023 by buildings over 50,000 square
+          feet. Only the buildings that reported are counted.</p>
       </div>
     </section>
 
@@ -153,6 +167,7 @@
   <script src="js/d3.v7.js"></script>
   <script src="js/simulation.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/guess.js"></script>
 
 </body>
 </html>

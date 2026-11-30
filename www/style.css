@@ -112,3 +112,27 @@ legend { padding: 0 6px; font-weight: bold; }
 .notes-sources ul.notes { padding-left: 20px; max-width: 80ch; }
 .notes-sources ul.notes li { margin: 6px 0; }
 .notes-sources a { color: inherit; }
+
+/* ---------- Guessing game ---------- */
+.guess-buttons { display: flex; gap: 8px; margin: 12px 0; }
+.guess-button {
+  padding: 8px 14px;
+  border: 2px solid var(--deep-blue);
+  border-radius: 20px;
+  background: var(--header-white);
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.guess-button:hover { background: #EAF6FC; }
+.guess-button:disabled { opacity: 0.5; cursor: default; background: var(--header-white); }
+.result:empty { display: none; }
+.guess-chart .guess-column { fill: transparent; cursor: ns-resize; outline: none; touch-action: none; }
+.guess-chart .guess-column:focus-visible { stroke: var(--deep-blue); stroke-width: 2; }
+.guess-chart .guess-bar { fill: var(--flag-blue); pointer-events: none; }
+.guess-chart .guess-handle { fill: var(--header-white); stroke: var(--deep-blue); stroke-width: 3; pointer-events: none; }
+.guess-chart .guess-actual { fill: var(--ink); opacity: 0.85; pointer-events: none; }
+.guess-chart .guess-value { fill: var(--ink); font-size: 13px; font-weight: bold; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+.guess-chart .guess-count { fill: var(--muted); font-size: 12px; }
+.guess-chart .guess-hint { fill: var(--muted); font-size: 15px; }
