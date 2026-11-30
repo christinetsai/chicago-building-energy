@@ -431,6 +431,50 @@ def calculate_current_trend(energy):
 
 
 # =============================================================================
+# BUILDING TYPES FOR THE GUESSING GAME
+# =============================================================================
+
+
+def summarize_building_types():
+    """
+    Add up the reported emissions of a few building types in TREND_END (the
+    latest data year), for the interactive guessing game.
+
+    Inputs: none (reads the benchmarking data).
+    Output: a dict with the data year, the emissions and number of every
+        reporting building, and a list of the types with their label, number of
+        buildings and emissions in million metric tons CO2e.
+    """
+    buildings = load_chicago_benchmarks()
+    buildings = buildings[buildings["data_year"] == TREND_END]
+    emissions = "total_ghg_emissions_metric_tons_co2e_"
+    # Property type to label shown on page
+    types = {
+        "Multifamily Housing": "Multifamily housing",
+        "Data Center": "Data centers",
+        "Office": "Offices",
+        "Hospital (General Medical & Surgical)": "Hospitals",
+        "Hotel": "Hotels",
+        "K-12 School": "K-12 schools",
+    }
+    return {
+        "year": TREND_END,
+        "all_buildings": len(buildings),
+        "all_emissions_mmt": buildings[emissions].sum() / MILLION,
+        "types": [
+            {
+                "name": name,
+                "label": label,
+                "buildings": len(rows),
+                "emissions_mmt": rows[emissions].sum() / MILLION,
+            }
+            for name, label in types.items()
+            for rows in [buildings[buildings["primary_property_type"] == name]]
+        ],
+    }
+
+
+# =============================================================================
 # BUILD BASELINE
 # =============================================================================
 
@@ -503,14 +547,17 @@ def build_baseline():
 
 def main():
     """
-    Build the baseline and save it as JSON.
+    Build the baseline and the building types and save them as JSON.
 
     Inputs: none.
-    Output: writes www/data/baseline.json.
+    Output: writes www/data/baseline.json and www/data/building_types.json.
     """
     baseline = build_baseline()
     BASELINE_JSON.parent.mkdir(parents=True, exist_ok=True)
     BASELINE_JSON.write_text(json.dumps(baseline, indent=2) + "\n")
+    (BASELINE_JSON.parent / "building_types.json").write_text(
+        json.dumps(summarize_building_types(), indent=2) + "\n"
+    )
 
 
 if __name__ == "__main__":

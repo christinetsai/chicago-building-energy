@@ -1,0 +1,43 @@
+{
+  "year": 2023,
+  "all_buildings": 2584,
+  "all_emissions_mmt": 4.5878003000000005,
+  "types": [
+    {
+      "name": "Multifamily Housing",
+      "label": "Multifamily housing",
+      "buildings": 1355,
+      "emissions_mmt": 1.6005137999999999
+    },
+    {
+      "name": "Data Center",
+      "label": "Data centers",
+      "buildings": 5,
+      "emissions_mmt": 0.08200510000000001
+    },
+    {
+      "name": "Office",
+      "label": "Offices",
+      "buildings": 332,
+      "emissions_mmt": 1.1173342
+    },
+    {
+      "name": "Hospital (General Medical & Surgical)",
+      "label": "Hospitals",
+      "buildings": 16,
+      "emissions_mmt": 0.2858712
+    },
+    {
+      "name": "Hotel",
+      "label": "Hotels",
+      "buildings": 76,
+      "emissions_mmt": 0.236957
+    },
+    {
+      "name": "K-12 School",
+      "label": "K-12 schools",
+      "buildings": 351,
+      "emissions_mmt": 0.26253909999999997
+    }
+  ]
+}
