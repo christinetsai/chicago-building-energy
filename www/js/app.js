@@ -383,6 +383,9 @@ function displayResult(forecast) {
 // =========================================================================
 
 
+// Minimum number of pixels that the result must show before the arrow disappears
+const RESULT_PIXEL_MIN = 60;
+
 // Set once the data has loaded.
 let BASELINE;
 let PRESETS;
@@ -399,6 +402,11 @@ function start(baseline) {
   applyPreset("currentTrend");
   // Redraw at the new width when the window is resized
   window.addEventListener("resize", update);
+  window.addEventListener("scroll", updateResultArrow);
+  document.getElementById("result-arrow").addEventListener("click", () => {
+    document.getElementById("result")
+      .scrollIntoView({ behavior: "smooth", block: "end" });
+  });
 }
 
 /*
@@ -408,6 +416,22 @@ function update() {
   const forecast = runSimulation(readSliderPositions(), BASELINE);
   drawChart(forecast);
   displayResult(forecast);
+  updateResultArrow();
+}
+
+/*
+ * Show the arrow button if the chart is on screen but the result message is
+ * showing below a set threshold of pixels (RESULT_PIXEL_MIN).
+ */
+function updateResultArrow() {
+  const layoutTop = document.querySelector(".sim-layout")
+    .getBoundingClientRect().top;
+  const resultTop = document.getElementById("result")
+    .getBoundingClientRect().top;
+  const chartOnScreen = layoutTop < window.innerHeight / 2;
+  const resultBelow = resultTop > window.innerHeight - RESULT_PIXEL_MIN;
+  document.getElementById("result-arrow")
+    .classList.toggle("visible", chartOnScreen && resultBelow);
 }
 
 // Fetching only works over http, not when the file is opened from disk
