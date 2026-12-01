@@ -474,6 +474,41 @@ def summarize_building_types():
     }
 
 
+def build_building_lookup():
+    """
+    List every reporting building in the year TREND_END. Used for the interactive
+    page's building lookup.
+
+    Inputs: none (reads the benchmarking data).
+    Output: a dict with the data year and a list of buildings. Each building has
+        its name, address, community area, property type, emissions in metric tons
+        CO2e, emissions per square foot in kg CO2e, floor area, year built,
+        Chicago Energy Rating (0 to 4 stars) and ENERGY STAR score. Missing
+        values are None.
+    """
+    buildings = load_chicago_benchmarks()
+    buildings = buildings[buildings["data_year"] == TREND_END]
+    columns = {
+        "property_name": "name",
+        "address": "address",
+        "community_area": "area",
+        "total_ghg_emissions_metric_tons_co2e_": "emissions_mt",
+        "ghg_intensity_kg_co2e_sq_ft_": "intensity",
+        "gross_floor_area_buildings_sq_ft_": "square_feet",
+        "primary_property_type": "type",
+        "year_built": "year_built",
+        "chicago_energy_rating": "rating",
+        "energy_star_score": "energy_star",
+    }
+    table = buildings[list(columns)].rename(columns=columns)
+    # Drop buildings without an emissions value
+    table = table.dropna(subset=["emissions_mt", "intensity"])
+    table = table.sort_values("address")
+    # Replace NaN with None so JSON is valid
+    records = table.astype(object).where(table.notna(), None)
+    return {"year": TREND_END, "buildings": records.to_dict("records")}
+
+
 # =============================================================================
 # BUILD BASELINE
 # =============================================================================
@@ -550,13 +585,17 @@ def main():
     Build the baseline and the building types and save them as JSON.
 
     Inputs: none.
-    Output: writes www/data/baseline.json and www/data/building_types.json.
+    Output: writes www/data/baseline.json, www/data/building_types.json and
+        www/data/buildings.json.
     """
     baseline = build_baseline()
     BASELINE_JSON.parent.mkdir(parents=True, exist_ok=True)
     BASELINE_JSON.write_text(json.dumps(baseline, indent=2) + "\n")
     (BASELINE_JSON.parent / "building_types.json").write_text(
         json.dumps(summarize_building_types(), indent=2) + "\n"
+    )
+    (BASELINE_JSON.parent / "buildings.json").write_text(
+        json.dumps(build_building_lookup(), indent=2) + "\n"
     )
 
 

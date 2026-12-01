@@ -43,6 +43,51 @@
       <div id="guess-result" class="result" aria-live="polite"></div>
     </section>
 
+    <section id="lookup">
+      <h2>Look up a building</h2>
+      <p>Search for a building by address or name, or click the box to browse
+        by building type. You will see its total 2023 emissions, ratings, and
+        how it compares with other reporting buildings of the same type.</p>
+
+      <div class="lookup-controls">
+        <div class="lookup-search">
+          <label for="lookup-building">Search or choose a building</label>
+          <input id="lookup-building" type="text" role="combobox"
+            aria-expanded="false" aria-controls="lookup-list"
+            aria-autocomplete="list" autocomplete="off"
+            placeholder="Type an address, name or type of building">
+          <ul id="lookup-list" class="lookup-list" role="listbox" hidden></ul>
+        </div>
+        <button id="lookup-random" class="guess-button" type="button">
+          Pick a random building
+        </button>
+      </div>
+      <div id="lookup-result" class="result" aria-live="polite">
+        <p class="title" id="lookup-name"></p>
+        <p class="lookup-details" id="lookup-details"></p>
+        <div class="lookup-stats">
+          <div>
+            <span class="stat-value" id="lookup-emissions"></span>
+            <span class="stat-label" id="lookup-emissions-label"></span>
+          </div>
+          <div>
+            <span class="stat-value" id="lookup-intensity"></span>
+            <span class="stat-label" id="lookup-intensity-label"></span>
+          </div>
+          <div>
+            <span class="stat-value" id="lookup-rating"></span>
+            <span class="stat-label">Chicago Energy Rating</span>
+          </div>
+          <div>
+            <span class="stat-value" id="lookup-energy-star"></span>
+            <span class="stat-label">ENERGY STAR score</span>
+          </div>
+        </div>
+        <p id="lookup-comparison"></p>
+      </div>
+      <div id="lookup-chart" class="chart"></div>
+    </section>
+
     <section id="simulation">
       <h2>Can Chicago reach its 2040 goal?</h2>
       <p>The City's 2022 Climate Action Plan aims to cut citywide emissions
@@ -180,6 +225,7 @@
   <script src="js/simulation.js"></script>
   <script src="js/app.js"></script>
   <script src="js/guess.js"></script>
+  <script src="js/lookup.js"></script>
 
 </body>
 </html>
