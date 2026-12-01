@@ -19,6 +19,10 @@ const GUESS_AXIS_MAX = 2;
 const GUESS_NARROW_BAR_WIDTH = 100;
 // MMT per arrow key press
 const GUESS_KEY_STEP = 0.05;
+// A guess is close if it's within this percentage of the actual value
+const GUESS_CLOSE_SHARE = 0.25;
+// or within this MMT for smaller values
+const GUESS_CLOSE_MMT = 0.05;
 
 // Set once the data has loaded
 let buildingTypes;
@@ -185,17 +189,33 @@ function drawGuessChart() {
 // =========================================================================
 
 /*
+ * Whether a guess is close to a type's real emissions, within a share of the
+ * real value or a small fixed amount, whichever is larger.
+ */
+function isClose(guess, type) {
+  const allowed_error = Math.max(
+    GUESS_CLOSE_SHARE * type.emissions_mmt, GUESS_CLOSE_MMT
+  );
+  return Math.abs(guess - type.emissions_mmt) <= allowed_error;
+}
+
+/*
+ * Join names into a list.
+ */
+function joinNames(names) {
+  if (names.length === 1) return names[0];
+  return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+}
+
+/*
  * Write the message under the chart: the guess against the answer.
  */
 function displayGuessResult() {
   const resultBox = document.getElementById("guess-result");
   const types = buildingTypes.types;
-  // Types from most to fewest emissions, actual and guessed
+  // Types from most to fewest emissions
   const actualOrder = [...types]
     .sort((a, b) => b.emissions_mmt - a.emissions_mmt);
-  const guessedOrder = types
-    .map((t, i) => ({ type: t, guess: guesses[i] }))
-    .sort((a, b) => b.guess - a.guess);
   const madeGuess = guesses.some((v) => v > 0);
 
   const biggest = actualOrder[0];
@@ -205,17 +225,22 @@ function displayGuessResult() {
 
   let comparison = "";
   if (madeGuess) {
-    const guessedBiggest = guessedOrder[0].type;
-    comparison = guessedBiggest === biggest
-      ? `You picked the biggest one: ${biggest.label.toLowerCase()}. `
-      : `You picked ${guessedBiggest.label.toLowerCase()} as the biggest, ` +
-        `but it's ${biggest.label.toLowerCase()}. `;
-    // Only count the order if every bar has a guess
+    // Every type tied for the highest guess counts as picked
+    const highest = Math.max(...guesses);
+    const picked = types.filter((t, i) => guesses[i] === highest);
+    const pickedNames = joinNames(picked.map((t) => t.label.toLowerCase()));
+    comparison = !picked.includes(biggest)
+      ? `You picked ${pickedNames} as the biggest, but it's ` +
+        `${biggest.label.toLowerCase()}. `
+      : picked.length === 1
+        ? `You picked the biggest one: ${biggest.label.toLowerCase()}. `
+        : `You picked ${pickedNames} as tied for the biggest, and ` +
+          `${biggest.label.toLowerCase()} is the biggest. `;
+    // Only score the guesses if every bar has been guessed
     if (guesses.every((v) => v > 0)) {
-      const typesInPlace = actualOrder
-        .filter((t, i) => guessedOrder[i].type === t).length;
-      comparison += `You put ${typesInPlace} of ${types.length} types in the ` +
-        "right place.";
+      const close = types.filter((t, i) => isClose(guesses[i], t)).length;
+      comparison += `${close} of ${types.length} guesses were close ` +
+        `(within ${GUESS_CLOSE_SHARE * 100}% of the real value).`;
     }
   }
 
@@ -263,6 +288,14 @@ function startGuessing(data) {
   buildingTypes = data;
   // Sort building types alphabetically
   buildingTypes.types.sort((a, b) => a.label.localeCompare(b.label));
+  // For scale hint, the average reporting building's annual emissions
+  const typical = Math.round(
+    buildingTypes.all_emissions_mmt * 1e6 / buildingTypes.all_buildings / 100
+  ) * 100;
+  document.getElementById("guess-scale").textContent =
+    `For scale, the average building here emits about ` +
+    `${typical.toLocaleString()} metric tons a year, and 1 MMT is ` +
+    "1,000,000 metric tons.";
   document.getElementById("guess-show").addEventListener(
     "click", showGuessAnswer
   );

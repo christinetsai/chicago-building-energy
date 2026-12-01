@@ -114,6 +114,7 @@ legend { padding: 0 6px; font-weight: bold; }
 .notes-sources a { color: inherit; }
 
 /* ---------- Guessing game ---------- */
+.guess-scale { color: var(--muted); font-size: 15px; }
 .guess-buttons { display: flex; gap: 8px; margin: 12px 0; }
 .guess-button {
   padding: 8px 14px;
