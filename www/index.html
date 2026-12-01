@@ -58,23 +58,26 @@
         estimates for 2018 to 2023</strong>,<sup><a href="#note-measured">5</a></sup>
         and the settings project emissions from 2023 on.</p>
 
-      <div id="presets" class="presets" role="group"
-        aria-label="Preset scenarios"></div>
+      <div class="sim-layout">
+        <div class="controls">
+          <fieldset>
+            <legend>Buildings</legend>
+            <div id="sliders-buildings"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Other</legend>
+            <div id="sliders-other"></div>
+          </fieldset>
+        </div>
 
-      <div class="controls">
-        <fieldset>
-          <legend>Buildings</legend>
-          <div id="sliders-buildings"></div>
-        </fieldset>
-        <fieldset>
-          <legend>Other</legend>
-          <div id="sliders-other"></div>
-        </fieldset>
+        <div class="sim-main">
+          <div id="presets" class="presets" role="group"
+            aria-label="Preset scenarios"></div>
+          <div id="legend" class="legend"></div>
+          <div id="chart" class="chart"></div>
+          <div id="result" class="result" aria-live="polite"></div>
+        </div>
       </div>
-
-      <div id="legend" class="legend"></div>
-      <div id="chart" class="chart"></div>
-      <div id="result" class="result" aria-live="polite"></div>
 
       <div class="notes">
         <p id="note-goal"><sup>1</sup> The 62% goal covers all of the city's

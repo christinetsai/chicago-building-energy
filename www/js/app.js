@@ -28,7 +28,8 @@ const SLIDERS = [
     unit: "% less energy per building in 2040 than in 2023",
     context: "Insulation, windows and better equipment, for residential and " +
       "commercial buildings. It stops at 30%, the top of the yearly savings " +
-      "the City has reported (2% a year) kept up to 2040.<sup><a href=\"#note-efficiency\">4</a></sup>",
+      "the City has reported (2% a year) kept up to 2040.",
+    footnote: "<sup><a href=\"#note-efficiency\">4</a></sup>",
   },
   {
     group: "buildings",
@@ -82,9 +83,10 @@ function buildSliders() {
       .append("div").attr("class", "slider-box");
     sliderBox.append("label")
       .attr("for", `slider-${s.key}`)
-      .html(`<span class="slider-label">${s.label}</span>` +
-        `<span class="slider-unit">${s.unit}</span>` +
-        `<span class="slider-context">${s.context}</span>`);
+      .html(`<span class="slider-label">${s.label}${s.footnote || ""}</span>` +
+        `<span class="slider-unit">${s.unit}</span>`);
+    // On hover the description box shows next to the slider
+    sliderBox.append("div").attr("class", "slider-context").text(s.context);
     const sliderControl = sliderBox.append("div").attr("class", "slider-control");
     sliderControl.append("input")
       .attr("type", "range")
