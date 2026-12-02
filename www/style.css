@@ -157,10 +157,9 @@ legend { padding: 0 6px; font-weight: bold; }
 .result-arrow.visible { display: block; }
 
 /* Notes and sources section at the bottom of the page */
-.notes-sources h3 { margin: 20px 0 6px; font-size: 1.05rem; }
-.notes-sources ul.notes { padding-left: 20px; max-width: 80ch; }
-.notes-sources ul.notes li { margin: 6px 0; }
-.notes-sources a { color: inherit; }
+.additional-details .notes { padding-left: 24px; max-width: 80ch; }
+.additional-details .notes li { margin: 8px 0; }
+.additional-details a { color: inherit; }
 
 /* ---------- Guessing game ---------- */
 .guess-scale { color: var(--muted); font-size: 15px; }
