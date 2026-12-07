@@ -184,7 +184,9 @@ const AREAS = [
   { key: "transportation", label: "Transportation", color: "#8D99AE" },
   { key: "waste", label: "Waste and other", color: "#C9CFD8" },
 ];
-const GOAL_COLOR = "#E4002B";
+// The goal line is red when missed and green when met
+const GOAL_MISSED_COLOR = "#B3001F";
+const GOAL_MET_COLOR = "#1F7A52";
 
 /*
  * Turn one year of model output into the five chart values in MMT.
@@ -299,13 +301,15 @@ function drawChart(forecast) {
 
   // The goal line
   const goal = BASELINE.totals.goal_mmt;
+  const goalColor = forecast[forecast.length - 1].total <= goal
+    ? GOAL_MET_COLOR : GOAL_MISSED_COLOR;
   g.append("line").attr("class", "goal-line")
     .attr("x1", 0).attr("x2", innerW)
     .attr("y1", y(goal)).attr("y2", y(goal))
-    .attr("stroke", GOAL_COLOR);
+    .attr("stroke", goalColor);
   g.append("text").attr("class", "goal-label")
     .attr("x", innerW - 4).attr("y", y(goal) - 6)
-    .attr("text-anchor", "end").attr("fill", GOAL_COLOR)
+    .attr("text-anchor", "end").attr("fill", goalColor)
     .text(`2040 goal: ${goal.toFixed(1)} MMT (62% below 2017)`);
 
   // Labels for the start and end totals
