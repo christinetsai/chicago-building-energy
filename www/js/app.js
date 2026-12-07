@@ -403,6 +403,7 @@ function start(baseline) {
   buildSliders();
   buildPresetButtons();
   buildLegend();
+  fillTakeaways();
   applyPreset("currentTrend");
   // Redraw at the new width when the window is resized
   window.addEventListener("resize", update);
@@ -410,6 +411,49 @@ function start(baseline) {
   document.getElementById("result-arrow").addEventListener("click", () => {
     document.getElementById("result")
       .scrollIntoView({ behavior: "smooth", block: "end" });
+  });
+}
+
+// =========================================================================
+// TAKEAWAY NUMBERS
+// =========================================================================
+
+// Settings for the what-if cases quoted in the Takeaways section
+const TAKEAWAY_CASES = {
+  electrifyOnly: { electrification: 0.8 },
+  gridOnly: { gridCleaning: 0.8 },
+  nearMax: { efficiency: 0.3, electrification: 0.95, gridCleaning: 0.95 },
+};
+
+/*
+ * Fill the numbers in the Takeaways text by running the simulation, so they
+ * stay correct if the model changes. Each element with a data-fill attribute
+ * gets the matching value.
+ */
+function fillTakeaways() {
+  const runCase = (settings) =>
+    summarize(runSimulation(settings, BASELINE), BASELINE);
+  const percent = (share) => (share * PERCENT).toFixed(0);
+
+  const none = runSimulation({}, BASELINE);
+  const in2023 = none.find((d) => d.year === BASELINE.lever_start_year);
+  const trend = runCase(PRESETS.currentTrend.settings);
+  const nearMax = runCase(TAKEAWAY_CASES.nearMax);
+
+  const values = {
+    below2023: percent(1 - in2023.total / none[0].total),
+    trend2040: trend.total2040.toFixed(1),
+    trendGap: trend.gap.toFixed(1),
+    electrifyPct: percent(TAKEAWAY_CASES.electrifyOnly.electrification),
+    electrifyOnly: runCase(TAKEAWAY_CASES.electrifyOnly).total2040.toFixed(1),
+    gridPct: percent(TAKEAWAY_CASES.gridOnly.gridCleaning),
+    gridOnly: runCase(TAKEAWAY_CASES.gridOnly).total2040.toFixed(1),
+    efficiencyMax: percent(TAKEAWAY_CASES.nearMax.efficiency),
+    nearMaxPct: percent(TAKEAWAY_CASES.nearMax.electrification),
+    nearMaxGap: Math.abs(nearMax.gap).toFixed(1),
+  };
+  document.querySelectorAll("[data-fill]").forEach((element) => {
+    element.textContent = values[element.dataset.fill];
   });
 }
 

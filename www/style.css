@@ -391,6 +391,11 @@ figcaption {
   color: var(--muted);
 }
 
+.lookup-key {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .lookup-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
