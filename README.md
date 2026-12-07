@@ -24,6 +24,8 @@ for energy efficiency, electrification, and a cleaner electric grid (plus
 industry, transportation and waste) change Chicago's emissions to 2040, and the
 page shows whether the goal is met.
 
+**Live interactive page:** https://chicago-building-energy.netlify.app/ (also on GitHub Pages: https://christinetsai.github.io/chicago-building-energy/www/)
+
 Guessing game, after showing the answer:
 
 ![Screenshot of the guessing game](www/images/interactive-guess.png)
@@ -39,8 +41,6 @@ Simulation:
 Takeaways:
 
 ![Screenshot of the takeaways](www/images/interactive-takeaways.png)
-
-<!-- TODO: add the hosted link once the page is published -->
 
 ## Repository layout
 
