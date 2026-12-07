@@ -96,8 +96,7 @@ function displayBuilding() {
   setText("lookup-emissions-label", `metric tons CO2e in ${lookupYear}. ` +
     `#${rank.toLocaleString()} of ${typeCountText} in its type`);
   setText("lookup-intensity", building.intensity.toFixed(1));
-  setText("lookup-intensity-label", "kg CO2e per sq ft. The median for its " +
-    `type is ${typeMedian.toFixed(1)}`);
+  setText("lookup-intensity-label", "kg CO2e per sq ft");
   setText("lookup-rating", rating);
   setText("lookup-energy-star", energyStar);
   setText("lookup-comparison", comparison);
@@ -166,9 +165,14 @@ function drawLookupChart() {
   g.append("line").attr("class", "lookup-median")
     .attr("x1", x(typeMedian)).attr("x2", x(typeMedian))
     .attr("y1", -16).attr("y2", innerH);
-  g.append("text").attr("class", "lookup-label")
+  // Legend for the dashed line
+  const legendLabel = g.append("text").attr("class", "lookup-legend")
     .attr("x", innerW).attr("y", -22).attr("text-anchor", "end")
-    .text(`Dashed line: median of ${typeMedian.toFixed(1)}`);
+    .text(`Median for this building type = ${typeMedian.toFixed(1)}`);
+  const swatchEnd = innerW - legendLabel.node().getBBox().width - 8;
+  g.append("line").attr("class", "lookup-median")
+    .attr("x1", swatchEnd - 24).attr("x2", swatchEnd)
+    .attr("y1", -26).attr("y2", -26);
 
   const barCenter = (x(chosenBin.x0) + x(chosenBin.x1)) / 2;
   // Keep the label on the page near the right edge
