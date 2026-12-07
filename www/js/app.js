@@ -118,16 +118,21 @@ function readSliderPositions() {
 }
 
 /*
+ * The whole percentage a slider shows for a setting, rounded to the slider's
+ * step. A setting that is not given counts as 0.
+ */
+function getSliderPercent(settings, slider) {
+  const percent = (settings[slider.key] || 0) / SCALE;
+  return Math.round(percent / slider.step) * slider.step;
+}
+
+/*
  * Move every slider to a preset's settings. Unused sliders are set back to 0.
  */
 function applyPreset(presetKey) {
-  const settings = Object.assign(
-    {}, DEFAULT_SETTINGS, PRESETS[presetKey].settings
-  );
   for (const s of SLIDERS) {
-    const percent = settings[s.key] / SCALE;
     document.getElementById(`slider-${s.key}`).value =
-      Math.round(percent / s.step) * s.step;
+      getSliderPercent(PRESETS[presetKey].settings, s);
   }
   setActivePreset(presetKey);
   update();
@@ -437,7 +442,14 @@ function fillTakeaways() {
 
   const none = runSimulation({}, BASELINE);
   const in2023 = none.find((d) => d.year === BASELINE.lever_start_year);
-  const trend = runCase(PRESETS.currentTrend.settings);
+  // The "Current trend" button rounds its settings to the sliders' steps, so
+  // the numbers here use the same rounded settings as the chart
+  const trendSettings = {};
+  for (const s of SLIDERS) {
+    trendSettings[s.key] =
+      getSliderPercent(PRESETS.currentTrend.settings, s) * SCALE;
+  }
+  const trend = runCase(trendSettings);
   const nearMax = runCase(TAKEAWAY_CASES.nearMax);
 
   const values = {
