@@ -29,7 +29,7 @@ const SLIDERS = [
     context: "Insulation, windows and better equipment, for residential and " +
       "commercial buildings. It stops at 30%, the top of the yearly savings " +
       "the City has reported (2% a year) kept up to 2040.",
-    footnote: "<sup><a href=\"#note-efficiency\">5</a></sup>",
+    footnote: "<sup><a href=\"#note-efficiency\">4</a></sup>",
   },
   {
     group: "buildings",

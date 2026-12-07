@@ -27,15 +27,19 @@
   <main>
 
     <section class="intro">
-      <p>Introduction: TODO.</p>
+      <p> In its 2022 Climate Action Plan, Chicago set a goal to reduce the
+        City's greenhouse gas emissions 62% below 2017 levels by 2040<sup><a href="#note-goal">1</a></sup>.
+        <strong>Buildings made up 52%</strong> of the City's emissions in 2017<sup><a href="#note-share">2</a></sup>,
+        so policies that target how Chicago's buildings are heated, cooled, and
+        powered have large potential for reducing emissions.</p>
     </section>
 
     <section id="reflection">
       <h2>Which buildings emit the most?</h2>
-      <p>Large buildings in Chicago report their energy use to the City each
-        year. Drag each bar up to guess how much these types of buildings
-        emitted in 2023 (i.e. the total emissions for all buildings of each type),
-        then show the answer.<sup><a href="#note-guess">1</a></sup></p>
+      <p>Large buildings in Chicago (over 50,000 square feet) report their
+        energy use to the City each year, and only the buildings that reported
+        are counted. <strong>Drag each bar up</strong> to guess how much all
+        buildings of each building type emitted in 2023.</p>
       <p id="guess-scale" class="guess-scale"></p>
 
       <div id="guess-chart" class="chart guess-chart"></div>
@@ -48,9 +52,14 @@
 
     <section id="lookup">
       <h2>Look up a building</h2>
-      <p>Search for a building by address or name, or click the box to browse
-        by building type. You will see its total 2023 emissions, ratings, and
-        how it compares with other reporting buildings of the same type.</p>
+      <p>The cumulative emissions show us what building types as a whole contribute most to 
+        the City's total emissions, but it can hide large emitters, especially
+        for building types with fewer buildings. Zoom into the energy information
+        for a specific large building.</p>
+      <p><strong>Search for a building by address or name, or click
+        the box to browse by building type.</strong>  You will see the building's
+        total 2023 emissions, energy ratings, and how it compares to other
+        reporting buildings of the same type.</p>
 
       <div class="lookup-controls">
         <div class="lookup-search">
@@ -93,18 +102,40 @@
 
     <section id="simulation">
       <h2>Can Chicago reach its 2040 goal?</h2>
-      <p>The City's 2022 Climate Action Plan aims to cut citywide emissions
-        62% below 2017 levels by 2040.<sup><a href="#note-goal">2</a></sup>
-        Heating, cooling and powering buildings and industry caused 69% of
-        Chicago's emissions in 2017. The goal is measured from 2017 because it
-        is the year of the City's most recent full inventory of its
-        greenhouse gas emissions.<sup><a href="#note-2017">3</a></sup></p>
+
+      <p>The City's 2022
+        Climate Action Plan aims to cut citywide emissions 62% below 2017
+        levels by 2040.<sup><a href="#note-goal">1</a></sup> The goal is measured from 2017 because
+        it is the year of the City's most recent full inventory of its
+        greenhouse gas emissions.<sup><a href="#note-share">2</a></sup>
+        
+        The simulation below explores how different changes to how
+        Chicago uses energy, and what kind of energy it uses, affect its total
+        emissions over time. While buildings make up a
+        majority of Chicago's emissions, they are only part of the picture. The simulation also
+        includes sliders to reduce energy and emissions for the other three emissions groups: industry, transportation, and waste.
+         </p>
 
       <p><strong>Pick a preset or adjust the settings below</strong> to see
         how energy efficiency, electrification, and cleaning the electric grid
         change Chicago's emissions over time. <strong>The dots show 2017 and
-        estimates for 2018 to 2023</strong>,<sup><a href="#note-measured">4</a></sup>
-        and the settings project emissions from 2023 on.</p>
+        estimates for 2018 to 2023</strong>,<sup><a href="#note-measured">3</a></sup>
+        and the settings project emissions from 2023 on. The lighter shading
+        marks the years before 2023.</p>
+
+      <ul class="levers">
+        <li><strong>Energy efficiency</strong> uses less energy for the same
+          comfort, through better insulation, windows and equipment. It cuts
+          both gas and electricity use.</li>
+        <li><strong>Electrification</strong> switches buildings from burning
+          gas to electric heat pumps. A heat pump moves heat instead of making
+          it, so it uses far less energy than the furnace it replaces, and it
+          saves more as the grid gets cleaner.</li>
+        <li><strong>A cleaner electric grid</strong> means less emissions for
+          each unit of electricity, from more wind, solar and nuclear power.
+          It does not change how much energy buildings use, but it lowers the
+          emissions of all electricity, including industry's.</li>
+      </ul>
 
       <div class="sim-layout">
         <div class="controls">
@@ -126,77 +157,129 @@
           <div id="result" class="result" aria-live="polite"></div>
         </div>
       </div>
+      <details class="method">
+        <summary>How the simulation works</summary>
+        <p>The starting point is the City's 2017 emissions inventory, split into
+          residential buildings, commercial buildings, industry,
+          transportation and waste. Large buildings come from the benchmarking
+          data, and homes and smaller buildings are the remainder.</p>
+        <p>Each building group tracks its electricity and gas use. Its
+          emissions in a year are:</p>
+        <p class="equation">emissions = (electricity used &times; grid emission
+          rate) + (gas used &times; gas emission rate)</p>
+        <p>The years from 2017 to 2023 are measured or estimated from
+          measured data. From 2023 on, each slider moves in an equal step each
+          year until it reaches its setting in 2040. Every year, buildings go
+          through three steps in order. Efficiency first shrinks both fuels.
+          Electrification then moves a share of the gas to electricity, where
+          a heat pump uses about 0.29 units of electricity for each unit of
+          gas it replaces. Last, grid cleaning lowers the emission rate of
+          electricity.</p>
+        <p>Industry is cut by its slider and also benefits from a cleaner grid.
+          Transportation and waste are cut in a straight line to their
+          setting, and other small sources stay at their 2017 level.</p>
+        <p>This is a simple what-if tool, not a forecast. It does not change
+          for population, new buildings, weather or costs, and the emission
+          rate of gas stays the same. The heat pump and furnace efficiencies
+          are assumptions (see the Additional Details).</p>
+      </details>
+
       <button id="result-arrow" class="result-arrow" type="button">
         <span aria-hidden="true">&#8595;</span> See if the goal is met
       </button>
+    </section>
+
+    <section id="takeaways">
+      <h2>Takeaways</h2>
+      <p>These come from the simulation above. The settings are what-if
+        scenarios, so the results are estimates and not predictions.</p>
+      <p><strong>Chicago has already made progress, but not enough.</strong>
+        Emissions were about 13% below 2017 by 2023 coming from a cleaner electric
+        grid and lower energy use per square foot.<sup><a href="#note-measured">3</a></sup> Continuing that reduction
+        pace through 2040 results in 20.3 MMT annual emissions, which is 8.5 MMT short of the 2040 goal.</p>
+      <p><strong>Changes to the grid have the most impact.</strong>
+        Switching 80% of building heating to electricity alone ends at 25.0
+        MMT. Cleaning the grid 80% alone ends at 19.7 MMT. Switching to electric
+        heating saves little if the grid stays the same, because electricity
+        can still come from burning fossil fuels. A cleaner electric grid means electricity that is sourced
+        from clean or renewable energy sources like wind, solar, and nuclear power.
+        </p>
+
+      <figure>
+        <img src="images/fuel-mix.png" alt="Two donut charts of all reporting buildings. Left: share of energy used, with natural gas 50%, electricity 46% and other fuels 4%. Right: share of greenhouse gas emissions, with natural gas 29%, electricity 69% and other fuels 3%.">
+        <figcaption><strong>Natural gas supplies about half of the energy
+          reporting buildings use, but electricity produces about 70% of their
+          emissions.</strong> Emissions are estimated from the energy each fuel
+          supplied times its emission factor. A unit of electricity produces
+          more than a unit of gas today, so a cleaner grid and electrification
+          work together. Other fuels: district steam, chilled water and other
+          fuel. Source: Chicago Energy Benchmarking (2023).</figcaption>
+      </figure>
+
+      <p><strong>Reductions in building emissions alone cannot achieve the 2040 goal.</strong>
+        If you max out energy efficiency to 30% and nearly max out both electrification and cleaner
+        electric grid to 95%, the 2040 goal is met just 0.3 MMT under the target.
+        Only settings close to these maximums meet the goal. However, it is
+        unrealistic to expect nearly all of Chicago's buildings to electrify
+        and nearly all of its electricity to be clean by 2040. Based on the simulation, reductions to industry, transportation, and
+        waste will also be necessary to reach the 2040 goal.</p>
     </section>
 
     <section id="additional-details" class="additional-details">
       <h2>Additional Details</h2>
 
       <ol class="notes">
-        <li id="note-guess">These are the emissions reported to the City's
-          energy benchmarking for 2023 by buildings over 50,000 square feet.
-          Only the buildings that reported are counted.</li>
-        <li id="note-goal">The 62% goal covers all of the city's emissions,
-          not just buildings. The 2017 total is 31.0 million metric tons of
-          CO2e (MMT), so the goal is 11.8 MMT. Buildings alone cannot reach it
-          because the other sectors already emit more than that, so the
-          sliders for industry, transportation, and waste treat each of these
-          sectors as a block.</li>
-        <li id="note-2017">The City's full emissions inventories are for 2005,
-          2010, 2015 and 2017, and 2017 is the latest of them
-          (<em>Greenhouse Gas Inventory Report, Calendar Year 2017</em>).</li>
-        <li id="note-measured">The 2017 dot is the City's inventory. The 2018
-          to 2023 dots are estimates. They apply the measured change in
-          weather-normalized energy use per square foot to the 2017 buildings,
+        <li id="note-goal">The 62% goal covers all of the city's emissions, not
+          just buildings (<em>2022 Chicago Climate Action Plan</em>). The 2017
+          total is 31.0 million metric tons of CO2e (MMT), so the goal is 11.8
+          MMT.</li>
+        <li id="note-share">From the City's 2017 inventory, its most recent
+          full one (<em>2017 Greenhouse Gas Inventory Report</em>).
+          Residential and commercial buildings emitted 16.1 of the 31.0 MMT
+          total that year, or 52%.</li>
+        <li id="note-measured">The 2017 dot is the City's inventory. The 2018 to
+          2023 dots are estimates. They apply the measured change in
+          weather-normalized energy per square foot to the 2017 buildings,
           separately for residential and commercial, using the large buildings
-          that reported in every year. The grid in each year is EPA's emission
-          rate for our region (eGRID RFCW), compared with the City's 2017
-          value. Energy in 2018 is assumed to equal 2017. Homes and smaller
-          buildings are assumed to have changed like the large buildings, and
-          industry, transportation and waste are held at 2017 levels because
-          there is no matching data. The areas before 2023 are lighter because
-          the split by sector is estimated based on measured data.
-          Weather-normalized energy keeps a colder or warmer year from looking
-          like a change in the buildings, but it does not remove the effect of
-          the pandemic, which shows up as a dip in commercial energy use in
-          2020.</li>
-        <li id="note-efficiency">Efficiency saves energy but cannot remove the
-          need for it, since buildings still need heat, hot water and light.
-          The slider stops at 30% less energy per building in 2040 than in
-          2023. This is the top of the 0.5 to 2% a year savings that the City's
-          2018 benchmarking report found for buildings that reported in
-          consecutive years, kept up for 17 years (about 29%). The pace
-          measured here from 2018 to 2023, about 0.9% a year, would give about
-          15%. Deep retrofits could save more, so this is a cautious
-          ceiling.</li>
+          that reported in every year. Homes and smaller buildings are assumed
+          to change like the large ones, and 2018 energy is assumed to equal
+          2017. Each year's grid is EPA's emission rate for our region (eGRID
+          RFCW) compared with the City's 2017 value. Industry, transportation
+          and waste stay at 2017 levels because there is no matching data.
+          Weather normalization keeps a cold or warm year from looking like a
+          change in the buildings, but it does not remove the pandemic, which
+          shows up as a dip in commercial energy use in 2020. By 2023, these
+          estimates are 13% below 2017.</li>
+        <li id="note-efficiency">The slider stops at 30% less energy per
+          building in 2040 than in 2023. That is the top of the 0.5 to 2% a
+          year savings the City's 2018 benchmarking report found for buildings
+          that reported in consecutive years, kept up for 17 years (about 29%).
+          The 2018 to 2023 pace here, about 0.9% a year, would give about 15%.
+          Deep retrofits could save more, so this is a cautious ceiling.</li>
+      </ol>
 
-        <li>Large buildings come from the City's energy benchmarking data. The
-          rest of each segment is estimated by taking the remainder from
-          subtracting the benchmarked large buildings from the 2017 GHG
-          report.</li>
+      <h3>Other notes</h3>
+      <ol class="notes" start="5">
         <li>Electrification assumes a heat pump delivers about 2.8 units of
           heat per unit of electricity, replacing a furnace that is 80%
-          efficient. More notes on sources and assumptions can be found in the
-          README.</li>
-        <li><strong>Residential buildings are split in two. </strong>
-          <em>Multifamily housing</em> is the large buildings in the
-          benchmarking data that are places to live: apartment buildings,
-          dormitories, senior care and residential care communities, and
-          other lodging or residential buildings. <em>Other homes and small
-          buildings</em> is everything else the City counts as residential,
-          mostly single-family homes, two-flats and small apartment
-          buildings. It is estimated using the remainder from citywide
-          measurements of total building emissions.</li>
+          efficient. The
+          <a href="https://github.com/christinetsai/chicago-building-energy">project README</a>
+          has more on sources and assumptions.</li>
+        <li><strong>Residential buildings are split in two.</strong>
+          <em>Multifamily housing</em> is the benchmarked buildings that are
+          places to live: apartment buildings, dormitories, senior and
+          residential care, and other lodging or residential buildings.
+          <em>Other homes and small buildings</em> is the rest of the City's
+          residential total, mostly single-family homes, two-flats and small
+          apartment buildings.</li>
         <li><strong>Commercial buildings</strong> are the other benchmarked
-          types (offices, hospitals, schools, hotels, etc.) plus a
-          remainder for smaller commercial buildings. The City reports water
-          pumping and wastewater treatment energy in this group too, so the
-          remainder includes a portion of that.</li>
+          types (offices, hospitals, schools, hotels, etc.) plus a remainder
+          for smaller commercial buildings. The City counts water pumping and
+          wastewater treatment energy here too, so the remainder includes some
+          of it.</li>
         <li><strong>Industry</strong> (manufacturing and construction) is not
-          in the benchmarking data. Its energy is calculated from the 2017
-          citywide emissions data.</li>
+          in the benchmarking data, so its energy comes from the 2017 citywide
+          inventory.</li>
       </ol>
     </section>
 
@@ -204,15 +287,28 @@
       <h2>Sources</h2>
 
       <ul class="notes">
-        <li>City of Chicago. <em>Chicago Energy Benchmarking</em> [Data set].
-          Chicago Data Portal.
-          <a href="https://data.cityofchicago.org/Environment-Sustainable-Development/Chicago-Energy-Benchmarking/xq83-jr8c">data.cityofchicago.org</a></li>
+        <li>City of Chicago. <em>2018 Chicago Energy Benchmarking Report</em>.
+          <a href="https://www.chicago.gov/content/dam/city/progs/env/EnergyBenchmark/2018_Chicago_Energy_Benchmarking%20Report.pdf">chicago.gov (PDF)</a>
+          Used for the efficiency slider's 30% limit.</li>
+        <li>City of Chicago. (2022). <em>2022 Chicago Climate Action
+          Plan</em>.
+          <a href="https://www.chicago.gov/city/en/sites/climate-action-plan/home.html">chicago.gov</a>
+          Used for the 62% by 2040 goal.</li>
+        <li>City of Chicago. (2025). <em>Chicago Energy Benchmarking</em> [Data
+          set]. Chicago Data Portal.
+          <a href="https://data.cityofchicago.org/Environment-Sustainable-Development/Chicago-Energy-Benchmarking/xq83-jr8c">data.cityofchicago.org</a>
+          Used for the guessing game, building lookup, fuel mix chart, and the
+          large buildings in the simulation, including the 2018 to 2023
+          estimates.</li>
         <li>City of Chicago. <em>Greenhouse Gas Inventory Report, Calendar
           Year 2017</em>.
-          <a href="https://www.chicago.gov/content/dam/city/progs/env/GHG_Inventory/Chicago-2017-GHG-Report_Final.pdf">chicago.gov (PDF)</a></li>
+          <a href="https://www.chicago.gov/content/dam/city/progs/env/GHG_Inventory/Chicago-2017-GHG-Report_Final.pdf">chicago.gov (PDF)</a>
+          Used for the 2017 starting point of the simulation: emissions and
+          energy use by sector.</li>
         <li>U.S. Environmental Protection Agency. <em>eGRID Summary Tables</em>,
           2018 to 2023 editions.
-          <a href="https://www.epa.gov/egrid/summary-data">epa.gov</a></li>
+          <a href="https://www.epa.gov/egrid/summary-data">epa.gov</a>
+          Used for the electric grid's emission rate each year.</li>
       </ul>
     </section>
 
