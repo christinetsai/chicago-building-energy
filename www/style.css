@@ -195,8 +195,17 @@ figcaption {
 }
 
 /* ---------- Header: flag stripes and four red stars ---------- */
+/* Skyline outline behind the title, above the bottom stripe */
 .header {
-  background: var(--header-white);
+  background: var(--header-white) url("images/skyline.svg") repeat-x center
+    bottom 18px / auto 85%;
+}
+
+/* Smaller skyline on phones so it does not crowd the title */
+@media (max-width: 600px) {
+  .header {
+    background-size: auto 100px;
+  }
 }
 
 .stripe {

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax meet">
+  <title>Outline of the Chicago skyline</title>
+  <g fill="#DDF0FA">
+    <!-- Low buildings on the left -->
+    <rect x="0" y="140" width="60" height="40"/>
+    <rect x="60" y="115" width="50" height="65"/>
+    <rect x="110" y="130" width="40" height="50"/>
+    <rect x="150" y="95" width="60" height="85"/>
+    <polygon points="210,180 210,70 225,70 225,55 245,55 245,70 260,70 260,180"/>
+    <!-- Stepped tower with a spire -->
+    <rect x="300" y="85" width="50" height="95"/>
+    <rect x="310" y="65" width="30" height="20"/>
+    <rect x="318" y="45" width="14" height="20"/>
+    <rect x="324" y="20" width="2" height="25"/>
+    <rect x="350" y="110" width="50" height="70"/>
+    <polygon points="400,180 400,80 450,55 450,180"/>
+    <!-- Flat-topped slab -->
+    <rect x="470" y="50" width="50" height="130"/>
+    <!-- Tower with nine tubes and two antennas -->
+    <rect x="540" y="100" width="18" height="80"/>
+    <rect x="558" y="70" width="18" height="110"/>
+    <rect x="576" y="30" width="18" height="150"/>
+    <rect x="594" y="30" width="18" height="150"/>
+    <rect x="612" y="70" width="18" height="110"/>
+    <rect x="630" y="100" width="18" height="80"/>
+    <rect x="584" y="4" width="2" height="26"/>
+    <rect x="602" y="4" width="2" height="26"/>
+    <rect x="660" y="95" width="40" height="85"/>
+    <!-- Tapered tower with two antennas -->
+    <polygon points="710,180 722,40 758,40 770,180"/>
+    <rect x="733" y="10" width="2" height="30"/>
+    <rect x="745" y="10" width="2" height="30"/>
+    <rect x="785" y="85" width="45" height="95"/>
+    <rect x="830" y="110" width="40" height="70"/>
+    <polygon points="880,180 880,55 895,55 895,40 915,40 915,180"/>
+    <rect x="920" y="100" width="40" height="80"/>
+    <rect x="960" y="125" width="50" height="55"/>
+    <polygon points="1010,180 1010,85 1025,85 1025,70 1045,70 1045,85 1060,85 1060,180"/>
+    <rect x="1060" y="120" width="50" height="60"/>
+    <rect x="1110" y="140" width="90" height="40"/>
+  </g>
+</svg>
