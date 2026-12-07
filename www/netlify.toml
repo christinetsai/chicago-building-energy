@@ -1,0 +1,4 @@
+# The site is a static site living in this folder (the base directory).
+# Publish the folder itself so index.html, style.css, js/, data/ and images/ are served.
+[build]
+  publish = "."
