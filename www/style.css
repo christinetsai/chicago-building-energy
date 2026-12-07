@@ -18,7 +18,7 @@ body {
 .header { background: var(--header-white); }
 .stripe { height: 18px; background: var(--flag-blue); }
 .header-inner {
-  max-width: 1200px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 36px 16px 28px;
 }
@@ -27,9 +27,9 @@ h1, h2 { font-family: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans
 h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; }
 
 /* ---------- Content ---------- */
-main { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+main { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
 section { padding: 40px 0 16px; }
-section p { max-width: 68ch; }
+section p { max-width: 100ch; }
 h2 { margin: 0 0 8px; font-size: 1.7rem; }
 h2::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 8px; background: var(--star-red); }
 .intro { font-size: 1.15rem; }
@@ -157,7 +157,7 @@ legend { padding: 0 6px; font-weight: bold; }
 .result-arrow.visible { display: block; }
 
 /* Notes and sources section at the bottom of the page */
-.additional-details .notes { padding-left: 24px; max-width: 80ch; }
+.additional-details .notes { padding-left: 24px; max-width: 100ch; }
 .additional-details .notes li { margin: 8px 0; }
 .additional-details a { color: inherit; }
 
