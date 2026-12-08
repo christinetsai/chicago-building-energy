@@ -78,7 +78,6 @@ sup a {
   text-decoration: none;
 }
 
-/* Static chart with a caption, centered */
 figure {
   max-width: 36rem;
   margin: 20px auto;
@@ -155,6 +154,8 @@ figcaption {
 /* ---------- Shared: D3 charts ---------- */
 .chart {
   width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .chart svg {
@@ -407,6 +408,8 @@ figcaption {
 
 .lookup-stats {
   display: grid;
+  padding: 0;
+  list-style: none;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   margin: 8px 0;
@@ -459,7 +462,6 @@ figcaption {
 
 /* ---------- Simulation ---------- */
 
-/* The three building settings, explained */
 .levers {
   max-width: 100ch;
   margin: 12px 0 0;
@@ -625,7 +627,6 @@ legend {
   font-weight: bold;
 }
 
-/* Arrow button that scrolls down to the goal message */
 .result-arrow {
   display: none;
   position: fixed;
@@ -647,7 +648,6 @@ legend {
   display: block;
 }
 
-/* "How the simulation works" dropdown */
 .method {
   max-width: 100ch;
   margin: 16px 0;

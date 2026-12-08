@@ -23,11 +23,9 @@
 // ASSUMPTIONS
 // =========================================================================
 
-// TO BE CONFIRMED
 // How much of a gas furnace's fuel becomes heat. A typical value.
 const FURNACE_EFFICIENCY = 0.8;
 
-// TO BE CONFIRMED
 // Units of heat a heat pump delivers per unit of electricity. Typically 2.5
 // to 3.
 const HEAT_PUMP_COP = 2.8;

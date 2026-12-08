@@ -42,7 +42,7 @@
         buildings of each building type emitted in 2023.</p>
       <p id="guess-scale" class="guess-scale"></p>
 
-      <div id="guess-chart" class="chart guess-chart"></div>
+      <figure id="guess-chart" class="chart guess-chart"></figure>
       <div class="guess-buttons">
         <button id="guess-show" class="guess-button" type="button">Show the answer</button>
         <button id="guess-reset" class="guess-button" type="button">Start over</button>
@@ -60,7 +60,7 @@
         total 2023 emissions, energy ratings, and how it compares to other
         reporting buildings of the same type.</p>
 
-      <div class="lookup-controls">
+      <search class="lookup-controls">
         <div class="lookup-search">
           <label for="lookup-building">Search or choose a building</label>
           <input id="lookup-building" type="text" role="combobox"
@@ -72,28 +72,28 @@
         <button id="lookup-random" class="guess-button" type="button">
           Pick a random building
         </button>
-      </div>
+      </search>
       <div id="lookup-result" class="result" aria-live="polite">
         <p class="title" id="lookup-name"></p>
         <p class="lookup-details" id="lookup-details"></p>
-        <div class="lookup-stats">
-          <div>
+        <ul class="lookup-stats">
+          <li>
             <span class="stat-value" id="lookup-emissions"></span>
             <span class="stat-label" id="lookup-emissions-label"></span>
-          </div>
-          <div>
+          </li>
+          <li>
             <span class="stat-value" id="lookup-intensity"></span>
             <span class="stat-label" id="lookup-intensity-label"></span>
-          </div>
-          <div>
+          </li>
+          <li>
             <span class="stat-value" id="lookup-rating"></span>
             <span class="stat-label">Chicago Energy Rating</span>
-          </div>
-          <div>
+          </li>
+          <li>
             <span class="stat-value" id="lookup-energy-star"></span>
             <span class="stat-label">ENERGY STAR score</span>
-          </div>
-        </div>
+          </li>
+        </ul>
         <p id="lookup-comparison"></p>
       </div>
       <p class="lookup-key"><strong>ENERGY STAR score:</strong> a score of 1 to
@@ -102,7 +102,7 @@
         the Energy Star Score, the City's 1-4 star rating is based on a building's energy
         performance compared to similar buildings. 0 stars means no rating was
         given.</p>
-      <div id="lookup-chart" class="chart"></div>
+      <figure id="lookup-chart" class="chart"></figure>
     </section>
 
     <section id="simulation">
@@ -140,7 +140,7 @@
       </ul>
 
       <div class="sim-layout">
-        <div class="controls">
+        <aside class="controls" aria-label="Scenario controls">
           <fieldset>
             <legend>Buildings</legend>
             <div id="sliders-buildings"></div>
@@ -149,13 +149,13 @@
             <legend>Other</legend>
             <div id="sliders-other"></div>
           </fieldset>
-        </div>
+        </aside>
 
         <div class="sim-main">
           <div id="presets" class="presets" role="group"
             aria-label="Preset scenarios"></div>
           <div id="legend" class="legend"></div>
-          <div id="chart" class="chart"></div>
+          <figure id="chart" class="chart"></figure>
           <div id="result" class="result" aria-live="polite"></div>
         </div>
       </div>
